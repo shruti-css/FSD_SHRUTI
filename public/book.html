@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Book Appointment</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-light">
+
+<div class="container mt-5">
+  <div class="card shadow p-4">
+    <h3 class="text-center mb-3">📅 Book Appointment</h3>
+
+    <form id="form">
+      <div class="mb-3">
+        <label>Name</label>
+        <input type="text" class="form-control" id="name" required>
+      </div>
+
+      <div class="mb-3">
+        <label>Email</label>
+        <input type="email" class="form-control" id="email" required>
+      </div>
+
+      <div class="mb-3">
+        <label>Select Doctor</label>
+        <select class="form-control" id="doctor" required>
+            <option value="">Loading doctors...</option>
+        </select>
+      </div>
+
+      <div class="mb-3">
+        <label>Date</label>
+        <input type="date" class="form-control" id="date" required min="">
+      </div>
+
+      <div class="mb-3">
+        <label>Time</label>
+        <input type="text" class="form-control" id="time" required>
+      </div>
+
+      <button class="btn btn-primary w-100">Book Appointment</button>
+    </form>
+  </div>
+</div>
+
+<script>
+// Load doctors in dropdown
+fetch("/doctors")
+  .then(res => res.json())
+  .then(data => {
+    let options = `<option value="">Select Doctor</option>`;
+    data.forEach(doc => {
+      options += `<option value="${doc._id}">
+        ${doc.name} (${doc.specialization})
+      </option>`;
+    });
+    document.getElementById("doctor").innerHTML = options;
+  });
+
+// Submit form (FIXED)
+document.getElementById("form").addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  const patientName = document.getElementById("name").value;
+  const email = document.getElementById("email").value;
+  const doctorId = document.getElementById("doctor").value;
+  const date = document.getElementById("date").value;
+  const time = document.getElementById("time").value;
+
+  fetch("/book", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      patientName,
+      email,
+      doctorId,
+      date,
+      time
+    })
+  })
+  .then(res => res.text())
+  .then(data => {
+    alert("✅ " + data);
+
+    window.location.href = "/appointments.html";
+  });
+});
+
+window.onload = function () {
+  const today = new Date().toISOString().split("T")[0];
+  document.getElementById("date").setAttribute("min", today);
+};
+
+</script>
+
+</body>
+</html>
